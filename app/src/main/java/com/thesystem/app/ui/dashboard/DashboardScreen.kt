@@ -121,7 +121,7 @@ fun DashboardScreen(
             )
         } else {
             com.thesystem.app.core.ui.SystemNotice(
-                title = "SYSTEM MESSAGE",
+                title = "SYSTEM NOTIFICATION",
                 body = com.thesystem.app.core.ui.NoticeTemplates.dailyLogin(),
             )
         }
@@ -332,7 +332,8 @@ fun DashboardScreen(
                     plan = t.openPlan,
                     enrollment = t.enrollmentOf(c),
                     onSelect = { haptics.select(); trainingVm.enroll(c) },
-                    onContinue = { haptics.select(); trainingVm.closePanel() },
+                    // v1.0.1 §3 — CONTINUE is live: dismiss → open the active roadmap
+                    onContinue = { haptics.select(); trainingVm.closePanel(); nav.navigate(Routes.courseRoadmap(c.id)) },
                     onDismiss = { trainingVm.closePanel() },
                 )
             }
@@ -392,7 +393,7 @@ private fun PlayerSnapshotCard(s: DashboardState) {
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text("${SystemMath.formatXp(p.xp)} XP", style = MonoData, color = PaperWhite)
+                Text(SystemMath.formatXp(p.xp), style = MonoData, color = PaperWhite)
             }
         }
         Spacer(Modifier.height(Grid.S8))

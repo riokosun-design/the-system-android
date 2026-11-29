@@ -877,3 +877,14 @@ CPA Grip SDK: **NOT integrated** · Razorpay: **placeholder seam only** (`OFFLIN
 - §8 BROTHERHOOD & SISTERHOOD: Code of the Brotherhood on the contract page + squad hub; EXTEND A HAND on at-risk hunters (local leaderboard + squad find feed) → extend_a_hand RPC (1/pair/24h, notice-stamped into user_notifications); daily uplift nudge + all rally noise respect QuietHours 22:30–06:30.
 - §9 PROOF: startup_audit 100/100 (7 laws rewritten to v1.0 + 8 new) · brace sweep balance-neutral on every touched file · pglast parse 73+4 statements clean.
 - CPA Grip SDK: NEVER integrated (rail deleted) · Razorpay: OFFLINE_RAZORPAY_PENDING seam until live credentials ship.
+
+## v1.0.1-RELEASE · versionCode 60 — 2026-11-21
+UI/UX polish & bug-fix release (7-item directive):
+1. statusBarsPadding + 12dp breathing on Leaderboards / Medal Trials / Dungeon Protocols / Discipline / Vault; Medal Trials never blank (Shadow Monarch 30d + Iron Vanguard 60d local fallback cards, syncing-honest enroll guard); STATUS header "0 XP XP" → "0 XP".
+2. Bottom rail → 5 tabs (STATUS · RANK · ARENA · CHESS · SQUAD); VAULT — PROFILE & BODY STATS is the command drawer's top door (route "vault").
+3. COURSE INFO CONTINUE rewired: dismiss → CourseRoadmapScreen (route courseRoadmap/{courseId}): full week/day quest ladder, progress charge, schedule; filler "still compiling this plan" text purged.
+4. Discipline Engine decluttered: one crisp line per ward; SYSTEM GUARDIAN carries a real pill badge (ACTIVE cyan / OFF muted red) top-right.
+5. SYSTEM NOTIFICATION modal rebuilt: cyber-glass #080C12@94%, double-line #00F0FF frame + 28dp cyan glow, centered badge + thin divider, full-width bordered ACKNOWLEDGE (15% fill, 1.5dp frame).
+6. Anti-uninstall fix: settings-danger now launches AntiUninstallActivity DIRECTLY (NEW_TASK|CLEAR_TOP|SINGLE_TOP) — NO GLOBAL_ACTION_HOME undercut; un-focusable TYPE_APPLICATION_OVERLAY middleman deleted; keyboard + confession + oath button always stand.
+7. Intervention overlays rebuilt: #05070B@96% obsidian, glowing padlock emblem, cyan/crimson targeting brackets, one-line directive, full-width RETURN TO THE SYSTEM key.
+Audit 107/107 green (3 stale laws rewritten: HOME_EVICT inverted, VC56_3 Activity-primary, VC56_2 SYSTEM WARNING→INTERVENTION; 7 new V101 laws).

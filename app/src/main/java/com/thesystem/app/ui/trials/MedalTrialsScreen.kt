@@ -50,6 +50,22 @@ data class TrialsState(
     val claimingFor: MedalEnrollmentDto? = null,
 )
 
+/** v1.0.1 §1 — display-only placeholders so MEDAL TRIALS is never a blank
+ *  wall while the server shelf is empty or still syncing. Enrollment on these
+ *  ids answers with an honest syncing notice, never an order. */
+private val LOCAL_FALLBACK_TRIALS = listOf(
+    MedalTrialDto(
+        id = "local-shadow-monarch", title = "SHADOW MONARCH 30-DAY TRIAL",
+        days = 30, targetReps = 3000, targetKm = 60.0,
+        priceInr = 399, medalName = "SHADOW MONARCH DOG-TAG",
+    ),
+    MedalTrialDto(
+        id = "local-iron-vanguard", title = "IRON VANGUARD 60-DAY TRIAL",
+        days = 60, targetReps = 6000, targetKm = 120.0,
+        priceInr = 499, medalName = "IRON VANGUARD DOG-TAG",
+    ),
+)
+
 @HiltViewModel
 class MedalTrialsViewModel @Inject constructor(
     private val commerce: CommerceRepository,
@@ -72,6 +88,14 @@ class MedalTrialsViewModel @Inject constructor(
      *  to the payment gateway seam (offline → honest pending notice). */
     fun enroll(t: MedalTrialDto) = viewModelScope.launch {
         _state.value = _state.value.copy(notice = null, error = null)
+        // v1.0.1 §1 — local placeholder cards are display-only: the server
+        // ledger owns enrollment. If they are on screen, the sync is in flight.
+        if (t.id.startsWith("local-")) {
+            _state.value = _state.value.copy(
+                notice = "TRIAL LEDGER SYNCING — the shelf seals itself the moment the server answers. Retry in a moment.",
+            )
+            return@launch
+        }
         commerce.medalTrialEnroll(t.id)
             .onSuccess { order ->
                 if (!order.ok) { _state.value = _state.value.copy(error = order.err ?: "order_failed"); return@onSuccess }
@@ -119,9 +143,11 @@ fun MedalTrialsScreen(nav: NavHostController, vm: MedalTrialsViewModel = hiltVie
         Modifier
             .fillMaxSize()
             .background(Color(0xFF0B0E14))
+            .statusBarsPadding()            // v1.0.1 §1 — never collide with the status bar
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
     ) {
+        Spacer(Modifier.height(12.dp))
         Text("MEDAL TRIALS", style = MaterialTheme.typography.headlineMedium, color = PaperWhite)
         Text("FINISH AT 100% · THE DOG-TAG SHIPS", style = MonoLabel, color = HunterGold)
         Spacer(Modifier.height(16.dp))
@@ -164,9 +190,12 @@ fun MedalTrialsScreen(nav: NavHostController, vm: MedalTrialsViewModel = hiltVie
         }
 
         // ── the shelf ──────────────────────────────────────────────────────
+        // v1.0.1 §1 — never a blank wall: while the backend table is empty or
+        // still syncing, two canonical placeholder trials hold the shelf.
         Text("OPEN TRIALS", style = MonoLabel, color = SkyBlue)
         Spacer(Modifier.height(8.dp))
-        s.trials.forEach { t ->
+        val shelf = s.trials.ifEmpty { LOCAL_FALLBACK_TRIALS }
+        shelf.forEach { t ->
             val mine = s.mine.firstOrNull { it.trialId == t.id && (it.status == "ACTIVE" || it.status == "PENDING_PAYMENT") }
             Column(
                 Modifier

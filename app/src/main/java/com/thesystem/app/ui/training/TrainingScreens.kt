@@ -180,15 +180,9 @@ fun CourseInfoPanel(
                         Text("COURSE QUESTS · WEEK / DAY", style = MonoLabel, color = SkyBlue)
                     }
                     items(plan.take(24)) { q -> PlanRow(q) }
-                } else {
-                    item {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "The System is still compiling this plan. New quests appear the moment the admin publishes them — no app update needed.",
-                            style = MaterialTheme.typography.bodySmall, color = FaintGray,
-                        )
-                    }
                 }
+                // v1.0.1 §3 — filler purge: no plan → no paragraph; CONTINUE
+                // opens the live roadmap view, which is never a dead end.
             }
 
             Spacer(Modifier.height(Grid.S12))
@@ -203,7 +197,7 @@ fun CourseInfoPanel(
 }
 
 @Composable
-private fun PlanRow(q: CourseQuestDto) {
+internal fun PlanRow(q: CourseQuestDto) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 2.dp)) {
         Text("W${q.week + 1}·D${q.day + 1}", style = MonoLabel, color = LabelGray, modifier = Modifier.width(52.dp))
         Column(Modifier.weight(1f)) {
@@ -373,6 +367,7 @@ fun PerformanceAreaSection(
 fun TrainingCatalogScreen(
     onBack: () -> Unit,
     onOpenBlackRoom: () -> Unit,
+    onOpenRoadmap: (String) -> Unit,
     vm: TrainingViewModel = hiltViewModel(),
 ) {
     val s by vm.state.collectAsStateWithLifecycle()
@@ -423,7 +418,8 @@ fun TrainingCatalogScreen(
                 CourseInfoPanel(
                     course = c, plan = s.openPlan, enrollment = s.enrollmentOf(c),
                     onSelect = { haptics.select(); vm.enroll(c) },
-                    onContinue = { haptics.select(); vm.closePanel() },
+                    // v1.0.1 §3 — CONTINUE is live: dismiss → open the active roadmap
+                    onContinue = { haptics.select(); vm.closePanel(); onOpenRoadmap(c.id) },
                     onDismiss = { vm.closePanel() },
                 )
             }

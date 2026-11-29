@@ -45,14 +45,14 @@ import com.thesystem.app.data.model.UserDto
 import com.thesystem.app.ui.arena.ArenaScreen
 import com.thesystem.app.ui.chess.ChessHubScreen
 import com.thesystem.app.ui.dashboard.DashboardScreen
-import com.thesystem.app.ui.profile.ProfileScreen
 import com.thesystem.app.ui.rank.RankScreen
 import com.thesystem.app.ui.squad.SquadChatsScreen
 
 /**
- * 6-slot rail (STEP 14: the SQUAD network takes the slot the Market vacated in
- * STEP 8). The training catalog, the Black Room and the Supply door are reached
- * from inside screens — they are not tabs.
+ * v1.0.1 §2 — 5-slot rail. VAULT (profile & body stats) vacated the bottom
+ * bar and now stands at the top of the command drawer. The training catalog,
+ * the Black Room and the Supply door are reached from inside screens — they
+ * are not tabs.
  */
 enum class SystemTab(val label: String, val icon: ImageVector) {
     DASHBOARD("Status", Icons.Default.Dashboard),
@@ -60,7 +60,6 @@ enum class SystemTab(val label: String, val icon: ImageVector) {
     ARENA("Arena", Icons.Default.Whatshot),
     CHESS("Chess", Icons.Default.Extension),
     SQUAD("Squad", Icons.Default.Groups),
-    PROFILE("Vault", Icons.Default.Person),
 }
 
 @Composable
@@ -172,7 +171,6 @@ fun MainTabs(
                     SystemTab.ARENA -> ArenaScreen(nav = nav)
                     SystemTab.CHESS -> ChessHubScreen(nav = nav)
                     SystemTab.SQUAD -> SquadChatsScreen(nav = nav)
-                    SystemTab.PROFILE -> ProfileScreen(profile = profile, nav = nav, onSignOut = onSignOut)
                 }
             }
         }
@@ -217,6 +215,8 @@ private data class DrawerDoor(val label: String, val sigil: ImageVector, val rou
 @Composable
 private fun SystemDrawer(isAdmin: Boolean, onDismiss: () -> Unit, onNavigate: (String) -> Unit) {
     val doors = buildList {
+        // v1.0.1 §2 — the Vault left the bottom rail; it owns the drawer's top door
+        add(DrawerDoor("VAULT — PROFILE & BODY STATS", Icons.Default.Person, Routes.VAULT))
         add(DrawerDoor("LIVE LEADERBOARDS", Icons.Default.EmojiEvents, Routes.LEADERBOARDS))
         add(DrawerDoor("MEDAL TRIALS", Icons.Default.MilitaryTech, Routes.MEDAL_TRIALS))
         add(DrawerDoor("DUNGEON PROTOCOLS", Icons.Default.Lock, Routes.DUNGEON_PROTOCOLS))

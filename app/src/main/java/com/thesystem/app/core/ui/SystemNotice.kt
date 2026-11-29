@@ -2,28 +2,22 @@ package com.thesystem.app.core.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.thesystem.app.core.theme.InkBlack
-import com.thesystem.app.core.theme.LineSoft
 import com.thesystem.app.core.theme.PaperWhite
-import com.thesystem.app.core.theme.PanelGray
-import com.thesystem.app.core.theme.SkyBlue
 import com.thesystem.app.core.theme.SystemMono
 import java.time.LocalDate
 import kotlin.math.abs
@@ -41,81 +35,80 @@ data class SystemNotice(
     val spinning: Boolean = false,
 )
 
-private val SystemCyan = Color(0xFF22D3EE)
-private val SystemCyanDim = Color(0x6622D3EE)
-private val WindowBg = Color(0xF20A0E14)
+// v1.0.1 §5 — the directive's frame color, exactly: #00F0FF
+private val SystemCyan = Color(0xFF00F0FF)
+private val WindowBg = Color(0xF0080C12)        // cyber-glass #080C12 @ 94%
 
-/** Geometric corner brackets drawn on the window frame — the System's seal. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawFrameBrackets(w: Float, h: Float) {
-    val arm = 22.dp.toPx()
-    val th = 2.dp.toPx()
-    val s = Stroke(th)
-    val path = Path()
-    // ┌ ┐
-    path.moveTo(0f, arm); path.lineTo(0f, 0f); path.lineTo(arm, 0f)
-    path.moveTo(w - arm, 0f); path.lineTo(w, 0f); path.lineTo(w, arm)
-    // └ ┘
-    path.moveTo(0f, h - arm); path.lineTo(0f, h); path.lineTo(arm, h)
-    path.moveTo(w - arm, h); path.lineTo(w, h); path.lineTo(w, h - arm)
-    drawPath(path, SystemCyan, style = s)
-}
-
-/** Subtle horizontal scanlines — the holographic texture of the System window. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawScanlines(w: Float, h: Float) {
-    var y = 0f
-    val step = 5.dp.toPx()
-    while (y < h) {
-        drawLine(SystemCyan.copy(alpha = 0.05f), Offset(0f, y), Offset(w, y), strokeWidth = 1f)
-        y += step
-    }
-}
-
+/**
+ * v1.0.1 §5 — high-craft Solo Leveling modal: cyber-glass body, double-line
+ * holographic frame with a soft outer glow, centered badge header, thin cyan
+ * divider, and a full-width bordered ACKNOWLEDGE key. Zero Material chrome.
+ */
 @Composable
 fun SystemNoticeOverlay(notice: SystemNotice?, onDismiss: () -> Unit) {
     if (notice == null) return
-    val shape = remember { CutCornerShape(topStart = 14.dp, bottomEnd = 14.dp) }
+    val shape = RoundedCornerShape(14.dp)
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.78f)),
+            .background(Color.Black.copy(alpha = 0.80f)),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             Modifier
                 .fillMaxWidth(0.86f)
-                .border(1.5.dp, Brush.verticalGradient(listOf(SystemCyan, SystemCyanDim, SystemCyan)), shape)
+                // soft outer cyan glow
+                .shadow(elevation = 28.dp, shape = shape, ambientColor = SystemCyan, spotColor = SystemCyan)
+                // double-line holographic frame: halo line + primary line
+                .border(1.dp, SystemCyan.copy(alpha = 0.20f), shape)
+                .padding(5.dp)
+                .border(1.5.dp, SystemCyan.copy(alpha = 0.85f), shape)
                 .background(WindowBg, shape)
-                .drawBehind { drawScanlines(size.width, size.height) }
-                .padding(3.dp)
-                .drawBehind { drawFrameBrackets(size.width, size.height) }
-                .padding(horizontal = 20.dp, vertical = 20.dp),
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // ── header alarm bar ──
+            // ── centered badge header ──
+            Text(
+                "[ ! ]  ${notice.title.uppercase()}  [ ! ]",
+                color = SystemCyan, fontSize = 12.5.sp, fontWeight = FontWeight.Bold,
+                letterSpacing = 2.5.sp, fontFamily = SystemMono, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(14.dp))
+            // ── thin cyan divider ──
             Box(
                 Modifier
-                    .fillMaxWidth()
-                    .background(Brush.horizontalGradient(listOf(SystemCyanDim, Color.Transparent, SystemCyanDim)))
-                    .padding(vertical = 7.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "[ ! ]  ${notice.title.uppercase()}  [ ! ]",
-                    color = SystemCyan, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp, fontFamily = SystemMono,
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            // ── directive body — cold, authoritative, no quotes ──
+                    .fillMaxWidth(0.55f)
+                    .height(1.dp)
+                    .background(SystemCyan.copy(alpha = 0.55f)),
+            )
+            Spacer(Modifier.height(16.dp))
+            // ── directive body — cold, authoritative, centered ──
             Text(
                 notice.body,
                 color = PaperWhite, fontSize = 13.sp, lineHeight = 21.sp,
                 fontWeight = FontWeight.Medium, textAlign = TextAlign.Center,
                 fontFamily = SystemMono, letterSpacing = 0.3.sp,
             )
-            Spacer(Modifier.height(18.dp))
-            Box(Modifier.fillMaxWidth()) {
-                NeonButton(text = "[ ${notice.cta.uppercase()} ]", onClick = onDismiss, enabled = true, color = SystemCyan)
+            Spacer(Modifier.height(22.dp))
+            // ── full-width cyan-bordered key: 15% glow fill, 1.5dp frame ──
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .border(1.5.dp, SystemCyan, RoundedCornerShape(10.dp))
+                    .background(SystemCyan.copy(alpha = 0.15f), RoundedCornerShape(10.dp))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDismiss,
+                    )
+                    .padding(vertical = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    notice.cta.uppercase(),
+                    color = PaperWhite, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    letterSpacing = 2.5.sp, fontFamily = SystemMono,
+                )
             }
         }
     }

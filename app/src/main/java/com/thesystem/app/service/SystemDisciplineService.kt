@@ -42,14 +42,12 @@ import com.thesystem.app.ui.discipline.AntiUninstallActivity
  *                    standing toggles until the redemption gauntlet clears.
  *  §7 GUARDIAN     — Settings / package-installer / OEM-security / Play-Store
  *                    screens trying to uninstall THE SYSTEM or strip its
- *                    permissions trigger the System Abandonment Protocol
- *                    (confession typing ritual). vC56 §3: with the overlay
- *                    grant it stands as a TYPE_APPLICATION_OVERLAY; without
- *                    it, the Activity. vC57 §3: the watch answers to the
- *                    hunter's toggle alone — admin state only classifies
- *                    "device admin" screens (activation = free pass), and the
- *                    admin description/activation copy is sanitized so the
- *                    arming flow can never trip its own ambush.
+ *                    permissions summon the System Abandonment Protocol
+ *                    (confession typing ritual), launched DIRECTLY as a
+ *                    full-screen focusable Activity — v1.0.1 §6: no
+ *                    HOME-eviction, no un-focusable overlay middleman, so the
+ *                    keyboard and the oath button always stand. vC57 §3: the
+ *                    watch answers to the hunter's toggle alone.
  *
  * This service performs no network calls, keeps no user data, and answers
  * every verdict from local, deterministic state.
@@ -475,7 +473,6 @@ class SystemDisciplineService : AccessibilityService() {
 
     private fun auditSettingsScreen() {
         if (AntiUninstallActivity.visible) return
-        if (overlayKey == "abandon") return
         val now = System.currentTimeMillis()
         if (now - lastInterceptLaunchAt < 4_000) return
         val root = rootInActiveWindow ?: return
@@ -488,64 +485,20 @@ class SystemDisciplineService : AccessibilityService() {
         val danger = SETTINGS_HARD_TERMS.any { flat.contains(it) }
         if (mentionsUs && danger) {
             lastInterceptLaunchAt = now
-            // v1.0 §1 LAW — evict first (HOME), then the un-dismissible
-            // Abandonment Protocol overlay stands over everything.
-            performGlobalAction(GLOBAL_ACTION_HOME)
+            // v1.0.1 §6 LAW — NO HOME-eviction here: firing GLOBAL_ACTION_HOME
+            // minimized the device (and killed the ritual's window) before the
+            // hunter ever saw the confession screen. The Abandonment Protocol
+            // takes the field DIRECTLY, full-screen, keyboard open.
             soundAbandonmentProtocol()
         }
     }
 
-    /** vC56 §3 — the Abandonment Protocol stands as a full-screen,
-     *  un-dismissible TYPE_APPLICATION_OVERLAY when the overlay grant exists;
-     *  without it the confession Activity takes the field instead. Either way
-     *  the typing ritual itself lives in [AntiUninstallActivity] — one ritual,
-     *  zero duplication. */
+    /** v1.0.1 §6 — the Abandonment Protocol is launched DIRECTLY as a
+     *  full-screen, focusable Activity (NEW_TASK | CLEAR_TOP | SINGLE_TOP):
+     *  the keyboard opens, the confession types, the oath button stands.
+     *  No un-focusable overlay middleman, no HOME-eviction undercutting it. */
     private fun soundAbandonmentProtocol() {
-        if (!PermissionLair.isOverlayOn(this)) {
-            AntiUninstallActivity.launch(this)
-            return
-        }
-        removeOverlay()
-        val view = SystemLockOverlayView.abandonmentProtocol(
-            this,
-            onConfess = {
-                removeOverlay()
-                AntiUninstallActivity.launch(this)
-            },
-            onEscape = {
-                removeOverlay()
-                performGlobalAction(GLOBAL_ACTION_HOME)
-                ui.postDelayed({
-                    runCatching {
-                        packageManager.getLaunchIntentForPackage(packageName)
-                            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                            ?.let { startActivity(it) }
-                    }
-                }, 260)
-            },
-        )
-        attachAbandonment(view)
-    }
-
-    private fun attachAbandonment(view: SystemLockOverlayView) {
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-            PixelFormat.TRANSLUCENT,
-        )
-        runCatching { windowManager.addView(view, params) }
-            .onSuccess {
-                overlay = view
-                overlayKey = "abandon"
-                overlayPkg = "settings"
-            }
-            .onFailure {
-                // the grant evaporated mid-war — fall back to the Activity ritual
-                AntiUninstallActivity.launch(this)
-            }
+        AntiUninstallActivity.launch(this)
     }
 
     // ═══════════════════════════════════════════════════════════════════════

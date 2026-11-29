@@ -90,8 +90,14 @@ class AntiUninstallActivity : ComponentActivity() {
             private set
 
         fun launch(context: Context) {
+            // v1.0.1 §6 — NEW_TASK (service context) + CLEAR_TOP + SINGLE_TOP:
+            // one ritual instance, always on top, keyboard ready.
             val i = Intent(context, AntiUninstallActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                        Intent.FLAG_ACTIVITY_SINGLE_TOP,
+                )
             context.startActivity(i)
         }
     }

@@ -4,6 +4,8 @@ import android.content.Intent
 import android.net.VpnService
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,10 +13,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -27,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
@@ -134,6 +139,7 @@ fun DisciplineScreen(nav: NavHostController) {
         LazyColumn(
             Modifier
                 .fillMaxSize()
+                .statusBarsPadding()        // v1.0.1 §1 — BACK row never touches the status bar
                 .navigationBarsPadding().fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Grid.S12),
             contentPadding = PaddingValues(horizontal = Grid.Margin, vertical = Grid.S16),
@@ -147,41 +153,27 @@ fun DisciplineScreen(nav: NavHostController) {
             }
 
             item {
-                Column {
-                    SectionTitle("SELF-CONTROL PROTOCOL", PaperWhite)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        "The wards below enforce your own rules when willpower runs out. " +
-                            "They are opt-in, live entirely on this device, and answer to no server.",
-                        style = MaterialTheme.typography.bodySmall, color = LabelGray,
-                    )
-                }
+                // v1.0.1 §4 — decluttered: the title is the whole explanation
+                SectionTitle("SELF-CONTROL PROTOCOL", PaperWhite)
             }
 
             // ── §5+§6 core sentinel ─────────────────────────────────────────
             item {
                 GlowCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("SYSTEM GUARDIAN", style = MonoLabel, color = PaperWhite)
-                            Text(
-                                "The accessibility sentinel that powers the quest lock, the adult-content " +
-                                    "shield and the anti-uninstall guard.",
-                                style = MaterialTheme.typography.bodySmall, color = LabelGray,
-                            )
-                        }
+                        Text("SYSTEM GUARDIAN", style = MonoLabel, color = PaperWhite, modifier = Modifier.weight(1f))
                         StatusPill(accessibilityOn)
                     }
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "The accessibility sentinel behind every ward on this screen.",
+                        style = MaterialTheme.typography.bodySmall, color = LabelGray,
+                    )
                     Spacer(Modifier.height(Grid.S8))
                     if (!accessibilityOn) {
                         GhostButton("ENABLE IN ACCESSIBILITY SETTINGS", {
                             PermissionLair.openAccessibilitySettings(context)
                         }, Modifier.fillMaxWidth())
-                    } else {
-                        Text(
-                            "[ ACTIVE — the System is watching over you ]",
-                            style = MonoLabel, color = SkyBlue,
-                        )
                     }
                 }
             }
@@ -191,9 +183,7 @@ fun DisciplineScreen(nav: NavHostController) {
                 GlowCard {
                     WardRow(
                         title = "QUEST LOCK — SOCIAL MEDIA",
-                        body = "Instagram, YouTube, Facebook and X stay sealed with an un-dismissible " +
-                            "System lock until every mandatory Daily Quest is done. Finish training, " +
-                            "the seal lifts until midnight.",
+                        body = "Instagram, YouTube, Facebook & X stay sealed until every Daily Quest is done.",
                         checked = socialLock && accessibilityOn,
                         enabled = true,
                         onToggle = { on ->
@@ -211,9 +201,7 @@ fun DisciplineScreen(nav: NavHostController) {
                 GlowCard {
                     WardRow(
                         title = "BLOCK ADULT CONTENTS — ALWAYS ON",
-                        body = "Every major browser is patrolled for adult domains, TLDs and explicit " +
-                            "searches. A corrupted impulse slams the crimson System Violation and seals " +
-                            "the page. Zero network calls — the blocklist lives on-device.",
+                        body = "On-device patrol seals adult sites, searches and TLDs in every major browser.",
                         checked = pornShield && accessibilityOn,
                         enabled = true,
                         onToggle = { on ->
@@ -230,9 +218,7 @@ fun DisciplineScreen(nav: NavHostController) {
                 GlowCard {
                     WardRow(
                         title = "DNS GUARD — FAMILY FILTER",
-                        body = "Optional system-wide layer: DNS resolves only through Cloudflare " +
-                            "Family (1.1.1.3), so adult domains fail to resolve inside ANY app. " +
-                            "Only resolver traffic crosses the tunnel; everything else is untouched.",
+                        body = "Optional system-wide filter: adult domains fail to resolve in ANY app (Cloudflare 1.1.1.3).",
                         checked = dnsOn,
                         enabled = true,
                         onToggle = { want ->
@@ -266,10 +252,7 @@ fun DisciplineScreen(nav: NavHostController) {
                 GlowCard {
                     WardRow(
                         title = "ANTI-UNINSTALL GUARD — COWARD'S PROTOCOL",
-                        body = "While armed, uninstalling THE SYSTEM or stripping its accessibility, " +
-                            "overlay or device-admin powers summons the System Abandonment Protocol: " +
-                            "a full-screen, un-dismissible overlay over Settings. Escape costs either " +
-                            "a perfect typed confession — or one honest oath.",
+                        body = "Uninstall or permission surgery summons the Abandonment Protocol typing ritual.",
                         checked = uninstallGuard && accessibilityOn && overlayOn,
                         enabled = true,
                         onToggle = { on ->
@@ -337,10 +320,17 @@ private fun WardRow(title: String, body: String, checked: Boolean, enabled: Bool
     }
 }
 
+/** v1.0.1 §4 — a real pill badge: ACTIVE in cyan, OFF in muted red. */
 @Composable
 private fun StatusPill(active: Boolean) {
+    val tone = if (active) SkyBlue else Color(0xFF8E4A56)
     Text(
         if (active) "ACTIVE" else "OFF",
-        style = MonoLabel, color = if (active) SkyBlue else FaintGray,
+        style = MonoLabel,
+        color = tone,
+        modifier = Modifier
+            .border(1.dp, tone.copy(alpha = 0.7f), RoundedCornerShape(999.dp))
+            .background(tone.copy(alpha = 0.10f), RoundedCornerShape(999.dp))
+            .padding(horizontal = 12.dp, vertical = 4.dp),
     )
 }

@@ -173,12 +173,17 @@ object Routes {
     const val CHESS_SETTINGS = "chessSettings"
     /** 0.24.0: discipline engine control room (quest lock, porn shield, guards). */
     const val DISCIPLINE = "discipline"
+    /** v1.0.1 §2 — the Vault (profile & body stats) as a pushed drawer route. */
+    const val VAULT = "vault"
+    /** v1.0.1 §3 — the active course roadmap/quest view behind CONTINUE. */
+    const val COURSE_ROADMAP = "courseRoadmap/{courseId}"
     /** Verified proof session: every field is server content, not a client guess. */
     const val QUEST_PROOF =
         "quest/{questId}/{mode}/{exercise}/{target}/{seq}/{unit}/{rest}/{xp}/{title}"
 
     fun dm(otherId: String, otherName: String) = "dm/$otherId/$otherName"
     fun battle(id: String) = "battle/$id"
+    fun courseRoadmap(courseId: String) = "courseRoadmap/$courseId"
     fun chessGame(mode: String, lesson: Int = -1) =
         if (lesson >= 0) "chessGame/$mode?lesson=$lesson" else "chessGame/$mode"
     fun chessPuzzles(daily: Boolean) = "chessPuzzles/$daily"
@@ -386,7 +391,15 @@ fun AppNavHost(profile: RootState.Ready, onSignOut: () -> Unit) {
             com.thesystem.app.ui.training.TrainingCatalogScreen(
                 onBack = { nav.popBackStack() },
                 onOpenBlackRoom = { nav.navigate(Routes.BLACK_ROOM) },
+                onOpenRoadmap = { courseId -> nav.navigate(Routes.courseRoadmap(courseId)) },
             )
+        }
+        composable(Routes.COURSE_ROADMAP) { backStack ->
+            val courseId = backStack.arguments?.getString("courseId") ?: return@composable
+            com.thesystem.app.ui.training.CourseRoadmapScreen(courseId = courseId, nav = nav)
+        }
+        composable(Routes.VAULT) {
+            com.thesystem.app.ui.profile.ProfileScreen(profile = profile.profile, nav = nav, onSignOut = onSignOut)
         }
         composable(Routes.BLACK_ROOM) {
             com.thesystem.app.ui.training.BlackRoomScreen(onBack = { nav.popBackStack() })

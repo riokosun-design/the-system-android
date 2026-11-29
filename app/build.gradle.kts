@@ -20,8 +20,8 @@ android {
         applicationId = "com.thesystem.app"
         minSdk = 26 // low-end / older Android first
         targetSdk = 35
-        versionCode = 59
-        versionName = "1.0.0-RELEASE"
+        versionCode = 60
+        versionName = "1.0.1-RELEASE"
 
         // 2GB-first install weight: drop emulator-only native ABIs.
         ndk { abiFilters.addAll(setOf("arm64-v8a", "armeabi-v7a")) }

@@ -90,9 +90,11 @@ fun DungeonProtocolsScreen(nav: NavHostController, vm: DungeonProtocolsViewModel
         Modifier
             .fillMaxSize()
             .background(Color(0xFF0B0E14))
+            .statusBarsPadding()            // v1.0.1 §1 — never collide with the status bar
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
     ) {
+        Spacer(Modifier.height(12.dp))
         Text("DUNGEON PROTOCOLS", style = MaterialTheme.typography.headlineMedium, color = PaperWhite)
         Text("GOAL-BUILT BLUEPRINTS · ONE-TIME UNLOCKS", style = MonoLabel, color = SkyBlue)
         Spacer(Modifier.height(16.dp))

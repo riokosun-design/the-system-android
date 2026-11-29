@@ -58,7 +58,10 @@ fun ProfileScreen(profile: UserDto, nav: NavHostController, onSignOut: () -> Uni
 
     SystemBackground(wallpaperAlpha = 0.18f) {
         LazyColumn(
-            Modifier.fillMaxSize().padding(horizontal = Grid.Margin),
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding()        // v1.0.1 §1/§2 — the Vault is a pushed drawer route now
+                .padding(horizontal = Grid.Margin),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(vertical = 14.dp),
         ) {

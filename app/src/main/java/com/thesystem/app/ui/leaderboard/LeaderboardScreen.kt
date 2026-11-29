@@ -111,9 +111,10 @@ fun LeaderboardScreen(nav: NavHostController, vm: LeaderboardViewModel = hiltVie
         Modifier
             .fillMaxSize()
             .background(Color(0xFF0B0E14))
+            .statusBarsPadding()            // v1.0.1 §1 — never collide with the status bar
             .padding(horizontal = 16.dp),
     ) {
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         Text("LIVE LEADERBOARDS", style = MaterialTheme.typography.headlineMedium, color = PaperWhite)
         Text("SYNCED WITH THE SYSTEM · 20s", style = MonoLabel, color = SkyBlue)
         Spacer(Modifier.height(14.dp))
